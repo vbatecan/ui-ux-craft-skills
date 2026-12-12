@@ -38,3 +38,25 @@ Mobile controls live directly under touch gestures. Pair **Spatial vs. Effects s
 Under `useReducedMotion()` (RN), `MediaQuery.disableAnimationsOf(context)` (Flutter), or `@Environment(\.accessibilityReduceMotion)` (SwiftUI):
 - Replace spatial zooms, 2-stage rotations, background sheet scaling, and directional slides with crisp **`<=150ms` opacity crossfades** (or instant state changes on high-frequency toggles).
 - Keep functional state feedback (checkmarks, active tab indicator, subtle haptics) intact.
+
+---
+
+## Inline Reveal, Click-to-Edit & Sibling Reflow Choreography
+
+Mobile screens are narrow and lose half their vertical viewport when the soft keyboard opens. Sudden inline form pops cause severe disorientation and push active inputs behind the keyboard.
+
+### 1. Mobile Shift-Threshold Rule
+
+- **`>=3` fields or tall multi-input edits** (e.g., billing address, complex item creation): **Do NOT expand inline.** Open a **Multi-Detent Bottom Sheet** or **Modal Form Sheet** with keyboard avoidance so the underlying document stays calm and scrollable.
+- **`1–2` compact rows / short disclosure / single note field:** Keep inline with smooth UI-thread height + sibling reflow.
+
+### 2. Platform Sibling-Reflow & Click-to-Edit Patterns
+
+| Stack | Inline Height + Sibling Reflow | Key Craft Guardrail |
+| :--- | :--- | :--- |
+| **React Native / Expo (Reanimated 4)** | Apply `layout={LinearTransition.springify().damping(28).stiffness(360)}` on affected sibling containers + `entering={FadeIn.duration(160)}` / `exiting={FadeOut.duration(120)}` on the inline form. | Scope `LinearTransition` locally to the form/list container—never the screen root—to keep UI-thread layout passes cheap. |
+| **Flutter (Impeller)** | Wrap expanding child in `ClipRect` + `AnimatedSize(duration: 240ms, reverseDuration: 180ms, curve: Curves.easeOutCubic)`. | Inside heavy `ListView` items, prefer `SizeTransition` with an explicit `AnimationController` over `AnimatedSize` to avoid continuous re-layout passes. |
+| **Native iOS (SwiftUI)** | Mutate state in `withAnimation(.snappy(duration: 0.25))` with `.clipped()` and `.transition(.opacity.combined(with: .move(edge: .top)))`; use `.matchedGeometryEffect` for button-to-card morphs. | Pair inline text edits with identical font/padding (`Text` <-> `TextField` / `TextEditor`) so tapped text shifts `0pt`, revealing only a compact keyboard toolbar or `Cancel`/`Save` bar. |
+
+### 3. Scroll-Anchor & Keyboard Stability
+- When collapsing an upper section while opening a lower section, or when opening an inline field near the bottom fold, smoothly scroll the newly focused control into the safe zone above the soft keyboard (`ScrollViewReader.scrollTo`, Flutter `Scrollable.ensureVisible`, or `react-native-keyboard-controller` `KeyboardAwareScrollView`) instead of letting it jump away from the user's thumb.

@@ -103,3 +103,69 @@ details[open]::details-content {
   transition: transform 100ms ease-out 0ms, top 110ms cubic-bezier(0.16, 1, 0.3, 1) 100ms, opacity 100ms ease-out 100ms;
 }
 ```
+
+---
+
+## Inline Reveal, Click-to-Edit & Sibling Reflow Choreography
+
+Abrupt "sudden pop" bugs happen when clicking a card, disclosure row, or `+ Add` button swaps static UI for a tall form in 1 frame—teleporting every section below it. Fix this at **both the UX architecture layer and the motion layer**.
+
+### 1. The Shift-Threshold Rule (Decide *Before* Animating)
+
+| Delta / Complexity | Right UX Pattern | Why |
+| :--- | :--- | :--- |
+| **`1` field / same box size** (title, notes, payment instructions) | **Same-Box-Model Inline Edit** | Text never shifts `1px`; only a compact action bar reveals smoothly underneath. |
+| **`1–3` compact fields / `<180px` delta** (`+ Add Line Item`, `+ Add Section`, short table disclosure) | **Measured Height Reveal or Button-to-Card Morph** | Keeps context in flow while lower siblings glide down cleanly instead of teleporting. |
+| **`>=4` fields or `>200px` vertical push** (e.g., 7-field `BILL TO` address form) | **Promote Out of Flow -> Anchored Popover, Side Drawer, or Dialog** (or compact 2-column grid if inline is mandatory) | Pushing an entire workspace `400px` down breaks visual orientation and hides downstream content (especially beside a live preview). |
+
+### 2. Fixing All 5 Sudden-Pop Patterns
+
+| Sudden-Pop Pattern | Root Cause | Craft Fix |
+| :--- | :--- | :--- |
+| **Tall Multi-Field Click-to-Edit** (e.g., `BILL TO` address card) | Inline 7-field stack violently pushes every section below out of view in 1 frame. | Prefer an **anchored popover / side sheet / modal** so surrounding layout stays 100% static. If kept inline, compact into a 2-column grid inside a `useMeasure` spring height container (`bounce: 0`, `240–280ms`). |
+| **Collapsible Disclosure / Table** (e.g., `Linked Activity Records`) | Mounting/unmounting table rows snaps sibling heights in 1 frame. | Interpolate height via `interpolate-size: allow-keywords` or `grid-template-rows: 0fr -> 1fr` with `overflow: hidden` + chevron `rotate(180deg)`. Open `220–260ms ease-out`; close `160–190ms` with faster inner opacity fade-out (`100ms`) so text never visibly clips. |
+| **Button -> Inline Form Swap** (e.g., `+ Add Line Item`, `+ Add Section`) | Destroying the trigger button and mounting an unrelated bordered card breaks spatial continuity. | **Morph one container** (`LayoutGroup` + shared `layoutId`, putting `layout="position"` on labels so text never stretches) OR animate a `0 -> bounds.height` reveal wrapper (`overflow: hidden`). Fade inputs in (`opacity: 0->1, y: 4px->0`, `140ms`) and `autoFocus` field 1 on frame 0. |
+| **Single-Field Text / Textarea Edit** (e.g., `Notes`, `Payment instructions`) | Swapping static `<p>` for a taller padded `<textarea>` + footer shifts box geometry on click. | **Border-First / Same-Box-Model Pattern (Linear / Stripe):** Match font, line-height, padding, and a transparent `1px` border (`1px solid transparent` -> hover tint -> focus border) + CSS `field-sizing: content` so the text moves **`0px`**. Animate only the `Cancel / Save` footer row (`0 -> auto`, `160–200ms`); support `⌘Enter` commit + `Esc` cancel. |
+| **Collapse-Above + Open-Below Scroll Jump** (clicking `Notes` while `Payment instructions` is open) | Upper section shrinks while lower section opens, pulling the clicked section upward away from the pointer. | Allow independent open states when harmless, OR set `overflow-anchor: none` on the list, record `header.getBoundingClientRect().top` before toggle, and compensate `window.scrollBy({ top: endY - startY })` (or `scrollIntoView({ block: 'nearest' })`) so the clicked header stays pinned. |
+
+### 3. Production Recipes
+
+#### Dynamic-Height Inline Form (`useMeasure` + Sibling Reflow)
+```tsx
+import { motion } from "motion/react";
+import useMeasure from "react-use-measure";
+
+export function SmoothInlinePanel({ open, children }: { open: boolean; children: React.ReactNode }) {
+  const [ref, { height }] = useMeasure();
+  return (
+    <motion.div
+      initial={false}
+      animate={{ height: open ? height : 0, opacity: open ? 1 : 0 }}
+      transition={{ type: "spring", duration: open ? 0.26 : 0.18, bounce: 0 }}
+      style={{ overflow: "hidden" }}
+      aria-hidden={!open}
+    >
+      <div ref={ref}>{children}</div>
+    </motion.div>
+  );
+}
+```
+*(Wrap lower sibling blocks in `<motion.div layout="position">` when combining with `layoutId` morphs, or use `@formkit/auto-animate` for zero-config sibling list reflow.)*
+
+#### Zero-Shift Same-Box-Model Click-to-Edit (`field-sizing: content`)
+```css
+.inline-note {
+  width: 100%;
+  font: inherit;
+  line-height: inherit;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  resize: none;
+  field-sizing: content; /* Grows with text, zero jump between read/edit */
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.inline-note:hover { background: oklch(0% 0 0 / 0.03); }
+.inline-note:focus { background: var(--surface-elevated); border-color: var(--border-strong); outline: none; }
+```
