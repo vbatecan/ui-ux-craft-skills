@@ -1,0 +1,8 @@
+interface:
+  display_name: "Web UI/UX Craft"
+  short_description: "Pragmatic web UI/UX, motion, and visual craft"
+  brand_color: "#3B82F6"
+  default_prompt: "Use $web-ui-ux-craft to design, polish, or audit this web interface."
+
+policy:
+  allow_implicit_invocation: true

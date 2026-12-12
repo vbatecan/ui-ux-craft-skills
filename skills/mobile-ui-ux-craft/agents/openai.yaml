@@ -1,0 +1,8 @@
+interface:
+  display_name: "Mobile UI/UX Craft"
+  short_description: "Pragmatic mobile UI/UX, gestures, and haptics"
+  brand_color: "#10B981"
+  default_prompt: "Use $mobile-ui-ux-craft to design, polish, or audit this mobile interface."
+
+policy:
+  allow_implicit_invocation: true
