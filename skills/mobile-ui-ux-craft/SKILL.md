@@ -12,6 +12,14 @@ description: >-
 
 Mobile interfaces live directly under the user's thumb at 60–120Hz. Great mobile UX combines native platform idioms (iOS HIG & Material 3), UI-thread physics, disciplined haptics, and strict situational restraint—adapting or omitting desktop web tropes that break on phones.
 
+## Upfront Calibration (Before Writing Code)
+
+1. **Codebase & OS-First Rule:** Respect existing app theme tokens, navigation architecture, and native OS idioms (iOS HIG / Material 3) before inventing new defaults.
+2. **Pick 1 Mode + 3 Dials (`1–10`):**
+   - **Mode:** `Operate` (utility/banking/chat) · `Persuade` (onboarding/showcase) · `Read` (articles/notes) · `Experience` (flagship/social).
+   - **Dials:** `DESIGN_VARIANCE` (native predictability -> editorial expression), `MOTION_INTENSITY` (restrained -> flagship), `VISUAL_DENSITY` (spacious -> dense).
+3. **Avoid Mobile AI Slop:** Never ship bubbly `rounded-2xl` web-card grids with blurry shadows, decorative circle icon badges on every row, web-style top navbars, or buzzword copy.
+
 ## Practicality Triage (Apply Before Coding)
 
 | Tier | Rule | Practices |
@@ -28,11 +36,13 @@ Mobile interfaces live directly under the user's thumb at 60–120Hz. Great mobi
 4. **Safe Areas & Soft Keyboards**: Respect Dynamic Island, notches, home indicator, Android edge-to-edge gesture bars, and soft keyboard insets on every sticky CTA, bottom sheet, and input screen.
 5. **Restrained Haptics**: Pair haptics with physical thresholds (detent snap, swipe trigger, toggle, error, milestone)—never spam heavy impacts on every scroll tick or routine tap.
 6. **Zero Mobile Dark Patterns**: Refuse cold-launch permission ambushes, fake/resetting countdown timers, hidden cancel buttons, dark paywalls, and fake loading delays.
+7. **Verify Rendered Craft**: Run `python3 scripts/slop-scan.py <target>` for deterministic smell checks, then inspect rendered simulator/emulator screens (light + dark, keyboard open, large text scale) before signing off.
 
 ## Quick Reference (Load Only What You Need)
 
 | Domain | Reference | Key Topics Covered |
 | :--- | :--- | :--- |
+| **Anti-Slop & Verification** | [references/anti-slop-playbook.md](./references/anti-slop-playbook.md) | Mobile AI-slop smells, copy/data authenticity, Mode + 3-Dial calibration, `Native-ize`/`De-Cardify`/`Distill` lenses, deterministic scan + simulator check. |
 | **Visual Systems** | [references/visual-systems.md](./references/visual-systems.md) | Concentric radius (`ConcentricRectangle`), 4pt/4dp grid, 3-layer depth, iOS materials vs M3 tonal elevation, 60:30:10, Display P3 / HCT / OKLCH. |
 | **Typography & Layout** | [references/typography-and-layout.md](./references/typography-and-layout.md) | Tabular numerals (RN/Flutter/SwiftUI), Dynamic Type, truncation, widows, x-height, list CLS prevention, safe areas & keyboard insets. |
 | **Components & Patterns** | [references/components-and-patterns.md](./references/components-and-patterns.md) | Bottom tabs vs hamburger, bottom sheets, searchable mobile combobox, universal search, nav stack vs breadcrumbs, lightbox, pull-to-refresh, offline-safe optimistic updates. |

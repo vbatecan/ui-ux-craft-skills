@@ -12,6 +12,14 @@ description: >-
 
 High-craft web interfaces feel fast, clear, and physically grounded—never noisy or manipulative. Apply visual geometry, typography, motion physics, and micro-interactions **situationally**: universal ergonomics stay on by default; expressive motion is earned by product context.
 
+## Upfront Calibration (Before Writing Code)
+
+1. **Codebase-First Rule:** Check for an existing `DESIGN.md`, Tailwind config, or CSS token system first—preserve established brand identity over inventing new defaults.
+2. **Pick 1 Mode + 3 Dials (`1–10`):**
+   - **Mode:** `Operate` (SaaS/tools) · `Persuade` (landing/launch) · `Read` (docs/editorial) · `Experience` (flagship/portfolio).
+   - **Dials:** `DESIGN_VARIANCE` (symmetry -> asymmetry), `MOTION_INTENSITY` (subtle -> cinematic), `VISUAL_DENSITY` (spacious -> dense).
+3. **Avoid Both Slop Waves:** Never default blindly to Wave 1 (dark indigo/purple glows, 3 equal icon cards, buzzword copy, fake testimonials) OR Wave 2 (cream + terracotta + serif + `01 ·` mono eyebrows everywhere). Ground palette, type, and copy in the actual product domain.
+
 ## Practicality Triage (Apply Before Coding)
 
 Classify every requested technique into one of three tiers before implementing:
@@ -29,11 +37,13 @@ Classify every requested technique into one of three tiers before implementing:
 3. **Pointer & Touch Parity**: Gate hover-only effects with `@media (hover: hover) and (pointer: fine)`. Every gesture-only web control (swipe-to-action, hold-to-confirm, long-press) MUST ship a visible mouse/keyboard equivalent.
 4. **Zero Dark Patterns**: Refuse confirmshaming, hidden opt-outs, fake countdowns/scarcity, pre-checked paid add-ons, roach-motel cancellations, disguised ads, and fake loading delays. Push back directly with ethical alternatives.
 5. **Accessibility Baseline**: Enforce WCAG AA contrast (`>=4.5:1` body, `>=3:1` large/UI), visible `:focus-visible` rings, semantic landmarks/ARIA states, and keyboard navigation (`Tab`, `Esc`, `Arrow` keys).
+6. **Verify Rendered Craft**: Run `python3 scripts/slop-scan.py <target>` to catch deterministic UI/copy smells, then visually verify rendered desktop (`1440×900`) and mobile (`390×844`) viewports before declaring UI polish done.
 
 ## Quick Reference (Load Only What You Need)
 
 | Domain | Reference | Key Topics Covered |
 | :--- | :--- | :--- |
+| **Anti-Slop & Verification** | [references/anti-slop-playbook.md](./references/anti-slop-playbook.md) | Wave 1 & Wave 2 AI-slop smells, copy & data authenticity, Mode + 3-Dial calibration, `DESIGN.md` anchor, `Distill`/`De-Cardify`/`Quieter`/`Bolder` lenses, deterministic scan + visual check. |
 | **Visual Systems** | [references/visual-systems.md](./references/visual-systems.md) | Concentric border radius, 4-pt spacing, 3-layer depth, light/dark surface elevation, 60:30:10 color rule, OKLCH tokens. |
 | **Typography & Layout** | [references/typography-and-layout.md](./references/typography-and-layout.md) | Tabular numbers, widows (`text-wrap`), truncation, x-height & fallback metrics, ligatures, drop caps, CLS prevention, safe areas & `100dvh`. |
 | **Components & Patterns** | [references/components-and-patterns.md](./references/components-and-patterns.md) | Hamburger menu tradeoffs, bottom sheets, command palettes, comboboxes, breadcrumbs, lightboxes, pull-to-refresh, optimistic updates. |

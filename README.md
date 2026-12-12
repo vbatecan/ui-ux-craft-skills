@@ -10,6 +10,7 @@ Built around **situational pragmatism**: universal ergonomics stay on by default
 
 ### 1. `web-ui-ux-craft` (`skills/web-ui-ux-craft/`)
 Covers **React / Next.js**, **Vue / Nuxt**, **Svelte / SvelteKit**, and **modern vanilla CSS / Web APIs**:
+- **Anti-Slop Playbook & Deterministic Scanner:** Codebase-first rule (`DESIGN.md`), Mode (`Operate`/`Persuade`/`Read`/`Experience`) + 3-Dial calibration (`DESIGN_VARIANCE`, `MOTION_INTENSITY`, `VISUAL_DENSITY`), Wave 1 & Wave 2 AI-slop smell catalog, copy/data authenticity rules, `Distill`/`De-Cardify`/`Quieter`/`Bolder` refinement lenses, bundled `scripts/slop-scan.py`, and closed-loop desktop/mobile visual verification.
 - **Visual Systems:** Concentric border radius, 4-pt grid, 3-layer depth, light/dark surface elevation, 60:30:10 color rule, OKLCH tokens.
 - **Typography & Layout:** Tabular numbers, widows (`text-wrap: balance`/`pretty`), truncation, x-height & fallback metrics, ligatures, editorial drop caps, CLS prevention, safe areas & `100dvh`.
 - **Components & Patterns:** Hamburger menu tradeoffs, bottom sheets (`vaul`), command palettes (`cmdk`), comboboxes, breadcrumbs, lightboxes, pull-to-refresh caveats, optimistic updates, accessible dialogs.
@@ -20,6 +21,7 @@ Covers **React / Next.js**, **Vue / Nuxt**, **Svelte / SvelteKit**, and **modern
 
 ### 2. `mobile-ui-ux-craft` (`skills/mobile-ui-ux-craft/`)
 Covers **React Native / Expo (Fabric + Reanimated 4)**, **Flutter (Material 3 / Cupertino / Impeller)**, and **Native iOS (SwiftUI / Metal)**:
+- **Anti-Slop Playbook & Deterministic Scanner:** Mobile-specific Wave 1 & Wave 2 smell catalog (de-cardifying bubbly shadows, killing decorative circle icon spam, native OS idioms), Mode + 3-Dial calibration, `Native-ize`/`De-Cardify`/`Distill` lenses, bundled `scripts/slop-scan.py` (flags `allowFontScaling={false}`, `useNativeDriver: false`, legacy `Swipeable`, blurry shadows, buzzwords, missing Reduce Motion), and simulator/device visual checks.
 - **Visual Systems:** Hardware & nested concentric corners (`ConcentricRectangle`, `ContainerRelativeShape`, `borderCurve: 'continuous'`), 4pt/4dp grid, 3-layer depth, iOS materials vs. M3 tonal elevation, OLED halation prevention, OKLCH -> Display P3 / HCT.
 - **Typography & Layout:** Tabular digits across RN/Flutter/SwiftUI, Dynamic Type (up to 200%), RTL & High Contrast, truncation, list CLS prevention, safe areas & soft keyboard insets.
 - **Components & Patterns:** Bottom tab bars vs. drawers, multi-detent bottom sheets (`@gorhom/bottom-sheet` v5, `react-native-true-sheet`, `wolt_modal_sheet`, `.presentationDetents`), searchable mobile comboboxes, media lightboxes, native pull-to-refresh, offline-safe optimistic updates.
